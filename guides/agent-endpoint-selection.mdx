@@ -20,7 +20,7 @@ Third-party services that list Fundable include:
 - [Delegate (DLGT)](https://dlgt.io/)
 - [Orthogonal](https://www.orthogonal.com/)
 - [FluxA AgentMarket](https://agentmarket.fluxapay.xyz/marketplace/apis/fundable)
-- [Composio](https://composio.dev/toolkits/tryfundable)
+- [Composio](https://docs.composio.dev/toolkits/tryfundable)
 - [Treg](https://treg.to/tools/fundable)
 - [o11](https://go.o11.ai/catalog/fundable)
 - [Superpowers](https://superpowers.tools/tools/fundable.funded-companies)
@@ -29,12 +29,20 @@ The endpoint guidance below describes Fundable's REST API. A marketplace may exp
 subset of endpoints or use different inputs, so check its tool schema before adapting
 a request.
 
+## Agent sign-up and payments through InFlow
+
+This is a separate path from the services above: an AI agent using [InFlow](https://www.inflowpay.ai/) gets its own Fundable account and API key instead of going through a marketplace.
+
+- The agent creates the account through AEP (Agent Enrollment Protocol). Enrollment is at `https://www.tryfundable.ai/.well-known/aep`, and offerings are at `https://www.tryfundable.ai/.well-known/odp`.
+- New agent accounts receive **250 signup credits** and a Fundable API key. Agents send the key in the `X-Fundable-API-Key` header. Normal users keep using `Authorization: Bearer`.
+- To buy more credits, the agent pays with MPP or x402 in USDC through InFlow: `POST https://www.tryfundable.ai/api/v1/credits/purchase` with body `{"credits": N}` and an `Idempotency-Key` header. Credits cost **$0.06 each**.
+
+## Choose the result type first
+
 Fundable's collection endpoints can apply similar filters while returning different
 entity types. Choose the endpoint based first on the result the user wants, then on
 whether funding-round filters should apply only to a company's latest round or to its
 complete history.
-
-## Choose the result type first
 
 | Requested result | Default endpoint | Selection rule |
 | --- | --- | --- |
