@@ -12,7 +12,7 @@ description: "Fundable MCP tool costs, free previews, 250 one-time signup credit
 | `listDatasetTables` | Lists the available dataset tables. | Free |
 | `getTableDetails` | Returns the columns and constraints for one table. | Free |
 | `getQueryExamples` | Returns example queries by research category. | Free |
-| `previewData` | Runs a read-only SQL query for analysis and previews. | Free; up to 15 rows per response and 1,000 preview rows in a rolling 24-hour period |
+| `previewData` | Runs a read-only SQL query for analysis and previews. | Free; up to 10 rows per response and 200 preview rows in a rolling 24-hour period |
 | `exportData` | Creates a downloadable CSV from a read-only query. | 1 credit per exported row; up to 1,000 rows |
 | `unlockPersonEmail` | Retrieves a verified email for one person when available. | 1 credit per new email; repeat unlocks for the same account cost 0 |
 | `unlockPersonEmails` | Retrieves verified emails for an explicitly bounded batch of 1–20 people. | 1 credit per new email; repeat unlocks and other free outcomes use 0 |
@@ -28,7 +28,7 @@ contact unlocks require enough credits for the requested action.
 
 Fundable separates research from paid retrieval:
 
-- Analytical previews are free and return at most 15 rows at a time.
+- Analytical previews are free and return at most 10 rows at a time.
 - Preview queries are read-only and cannot modify the dataset.
 - A CSV export happens only after you explicitly request a file or download and
   approve a maximum credit amount.
