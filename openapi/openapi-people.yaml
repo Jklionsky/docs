@@ -191,15 +191,13 @@ paths:
                       description: School IDs. These are LinkedIn's numbers, sent as strings. You can take them from `school_id` in a person's `education_history`. A text ID returns a 400 error.
                       items:
                         type: string
-                      # TODO before publishing: replace with the real LinkedIn number
-                      example: ["TODO-LINKEDIN-ID-STANFORD", "TODO-LINKEDIN-ID-MIT"]
+                      example: ["1792", "1503"]
                     linkedin_companies:
                       type: array
                       description: Filter by previous/current employer. IDs are LinkedIn's company numbers, sent as strings. You can take them from `company_id` in a person's `employment_history`. A text ID returns a 400 error.
                       items:
                         type: string
-                      # TODO before publishing: replace with the real LinkedIn number
-                      example: ["TODO-LINKEDIN-ID-GOOGLE", "TODO-LINKEDIN-ID-META"]
+                      example: ["1441", "10667"]
                 company:
                   type: object
                   description: Current-employer attribute filters. Setting any field implicitly requires the person to have a current employer.

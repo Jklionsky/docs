@@ -3757,8 +3757,8 @@
                           "type": "string"
                         },
                         "example": [
-                          "TODO-LINKEDIN-ID-STANFORD",
-                          "TODO-LINKEDIN-ID-MIT"
+                          "1792",
+                          "1503"
                         ]
                       },
                       "linkedin_companies": {
@@ -3768,8 +3768,8 @@
                           "type": "string"
                         },
                         "example": [
-                          "TODO-LINKEDIN-ID-GOOGLE",
-                          "TODO-LINKEDIN-ID-META"
+                          "1441",
+                          "10667"
                         ]
                       }
                     }
