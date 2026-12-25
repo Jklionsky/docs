@@ -168,7 +168,7 @@ paths:
                   properties:
                     roles:
                       type: array
-                      description: Person's role at their current employer
+                      description: Person's role at their current employer. `key_person` means "founder or CEO", the same as sending both `founder` and `ceo`.
                       items:
                         type: string
                         enum: ['founder', 'ceo', 'key_person']
@@ -188,16 +188,18 @@ paths:
                       example: ["ceo", "cto", "vp-engineering"]
                     education_schools:
                       type: array
-                      description: Education institution IDs
+                      description: School IDs. These are LinkedIn's numbers, sent as strings. You can take them from `school_id` in a person's `education_history`. A text ID returns a 400 error.
                       items:
                         type: string
-                      example: ["stanford-university", "mit"]
+                      # TODO before publishing: replace with the real LinkedIn number
+                      example: ["TODO-LINKEDIN-ID-STANFORD", "TODO-LINKEDIN-ID-MIT"]
                     linkedin_companies:
                       type: array
-                      description: Filter by previous/current employer LinkedIn company IDs
+                      description: Filter by previous/current employer. IDs are LinkedIn's company numbers, sent as strings. You can take them from `company_id` in a person's `employment_history`. A text ID returns a 400 error.
                       items:
                         type: string
-                      example: ["google", "meta"]
+                      # TODO before publishing: replace with the real LinkedIn number
+                      example: ["TODO-LINKEDIN-ID-GOOGLE", "TODO-LINKEDIN-ID-META"]
                 company:
                   type: object
                   description: Current-employer attribute filters. Setting any field implicitly requires the person to have a current employer.
@@ -1842,6 +1844,7 @@ components:
         company_id:
           type: string
           nullable: true
+          description: LinkedIn's company number, sent as a string. A person with no LinkedIn match still returns an old text ID here, which the filters do not accept.
         company_url:
           type: string
           nullable: true
@@ -1873,6 +1876,7 @@ components:
         school_id:
           type: string
           nullable: true
+          description: LinkedIn's school number, sent as a string. A person with no LinkedIn match still returns an old text ID here, which the filters do not accept.
         school_url:
           type: string
           nullable: true
