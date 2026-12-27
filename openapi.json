@@ -9614,7 +9614,7 @@
           "school_id": {
             "type": "string",
             "nullable": true,
-            "description": "LinkedIn's school number, sent as a string. A person with no LinkedIn match still returns an old text ID here, which the filters do not accept."
+            "description": "LinkedIn's school number, sent as a string. A person with no LinkedIn match returns an internal record ID here, which the filters do not accept."
           },
           "school_url": {
             "type": "string",
