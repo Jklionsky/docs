@@ -3628,7 +3628,7 @@
     "/people": {
       "post": {
         "summary": "Discover founders, employees, angels, and lead investors",
-        "description": "Use this endpoint when the requested result is a list of people.\n\nWith `person_type: company`, it returns founders, executives, or employees based on\ntheir current employer. Filters under `company.latest_deal` apply only to that\nemployer's latest funding round, like `POST /companies`; funding information is used\nfor filtering but is not included in the returned person record. For example, use\nthis mode to find founders of AI companies in San Francisco whose latest round was\nSeries A.\n\nWith `person_type: investor`, it applies investment and portfolio filters in the same\nway that `POST /investors` does, but returns individual angel investors or lead\npartners attached to their firms rather than firm records. Use `POST /investors`\nwhen the desired result is firms, and `POST /deals` when it is funding rounds.\n\n## Request Body Structure\nSend a JSON body with up to 4 filter sections plus pagination/sort at the top level:\n- `identifiers` - Look up specific people by UUID, LinkedIn, Crunchbase, or Twitter\n- `person` - Filter by person attributes (role, contact info, job title, education, prior employers)\n- `company` - Filter by current employer attributes (industry, location, funding, IPO status, etc.)\n- `investor` - Filter by investor activity (firm, deal characteristics, portfolio companies)\n",
+        "description": "Use this endpoint when the requested result is a list of people.\n\nWith `person_type: company`, it returns founders, executives, or employees based on\ntheir current employer. Filters under `company.latest_deal` apply only to that\nemployer's latest funding round, like `POST /companies`; funding information is used\nfor filtering but is not included in the returned person record. For example, use\nthis mode to find founders of AI companies in San Francisco whose latest round was\nSeries A.\n\nWith `person_type: investor`, it applies investment and portfolio filters in the same\nway that `POST /investors` does, but returns individual angel investors or lead\npartners attached to their firms rather than firm records. Use `POST /investors`\nwhen the desired result is firms, and `POST /deals` when it is funding rounds.\n\n## Request Body Structure\nSend a JSON body with up to 4 filter sections plus pagination/sort at the top level:\n- `identifiers` - Look up specific people by UUID, LinkedIn, Crunchbase, or Twitter\n- `person` - Filter by person attributes (role, contact info, job title). The education and prior-employer filters are under maintenance and return an error for now.\n- `company` - Filter by current employer attributes (industry, location, funding, IPO status, etc.)\n- `investor` - Filter by investor activity (firm, deal characteristics, portfolio companies)\n",
         "operationId": "searchPeople",
         "requestBody": {
           "required": false,
@@ -3707,7 +3707,7 @@
                     "properties": {
                       "roles": {
                         "type": "array",
-                        "description": "Person's role at their current employer. `key_person` means \"founder or CEO\", the same as sending both `founder` and `ceo`.",
+                        "description": "Person's role at their current employer. `key_person` covers founders, CEOs and other senior leaders, such as a CTO, CFO, vice president or head of a department.",
                         "items": {
                           "type": "string",
                           "enum": [
@@ -3752,25 +3752,17 @@
                       },
                       "education_schools": {
                         "type": "array",
-                        "description": "School IDs. These are LinkedIn's numbers, sent as strings. You can take them from `school_id` in a person's `education_history`. A text ID returns a 400 error.",
+                        "description": "Filter by school. Under maintenance. For now, any request that sends this filter returns a 400 error with code `FILTER_UNDER_MAINTENANCE`.",
                         "items": {
                           "type": "string"
-                        },
-                        "example": [
-                          "1792",
-                          "1503"
-                        ]
+                        }
                       },
                       "linkedin_companies": {
                         "type": "array",
-                        "description": "Filter by previous/current employer. IDs are LinkedIn's company numbers, sent as strings. You can take them from `company_id` in a person's `employment_history`. A text ID returns a 400 error.",
+                        "description": "Filter by previous/current employer. Under maintenance. For now, any request that sends this filter returns a 400 error with code `FILTER_UNDER_MAINTENANCE`.",
                         "items": {
                           "type": "string"
-                        },
-                        "example": [
-                          "1441",
-                          "10667"
-                        ]
+                        }
                       }
                     }
                   },
@@ -4439,7 +4431,7 @@
             }
           },
           "400": {
-            "description": "Validation error (invalid types, dates, enums, or empty `search_query`)",
+            "description": "Validation error (invalid types, dates, enums, empty `search_query`, or a filter that is under maintenance)",
             "content": {
               "application/json": {
                 "schema": {
@@ -9573,7 +9565,7 @@
           "company_id": {
             "type": "string",
             "nullable": true,
-            "description": "LinkedIn's company number, sent as a string. A person with no LinkedIn match still returns an old text ID here, which the filters do not accept."
+            "description": "LinkedIn's company number, sent as a string. For a person with no LinkedIn match, this is an old text ID instead."
           },
           "company_url": {
             "type": "string",
@@ -9614,7 +9606,7 @@
           "school_id": {
             "type": "string",
             "nullable": true,
-            "description": "LinkedIn's school number, sent as a string. A person with no LinkedIn match returns an internal record ID here, which the filters do not accept."
+            "description": "LinkedIn's school number, sent as a string. For a person with no LinkedIn match, this is an internal record ID instead."
           },
           "school_url": {
             "type": "string",
