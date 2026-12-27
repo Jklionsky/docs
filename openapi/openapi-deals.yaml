@@ -227,6 +227,7 @@ paths:
 
                         Accepts LinkedIn slugs, LinkedIn URLs and person IDs, in any mix. The field is still called `people_ids`, but it takes LinkedIn too.
                         A LinkedIn slug or URL we can't find returns a 400 error with code `PERSON_NOT_FOUND` that names it, and the whole request is refused. We don't check person IDs, so an ID that matches nobody gives no error.
+                        Any other value, such as a Crunchbase or Twitter/X link, returns a 400 error with code `INVALID_IDENTIFIER`.
                       items:
                         type: string
                       example: ["https://www.linkedin.com/in/eladgil/", "joshua-kushner-711b45230", "b3e9c7d1-2f4a-4d5e-9c1b-7a8f3e2d1c6a"]
@@ -344,7 +345,7 @@ paths:
                   - data
                   - meta
         '400':
-          description: Bad Request - Invalid parameter types, malformed JSON, or a LinkedIn slug we can't find in `investors.people_ids`. The specific code and message are in `error.details.errors`. A refused request uses no credits.
+          description: Bad Request - Invalid parameter types, malformed JSON, or a person in `investors.people_ids` that we can't find or read. The specific code and message are in `error.details.errors`. A refused request uses no credits.
           content:
             application/json:
               schema:
@@ -363,6 +364,19 @@ paths:
                             value: "jane-doe"
                             message: "No person found for: jane-doe. Check the LinkedIn slug or URL, or find the person with /person/search."
                             code: PERSON_NOT_FOUND
+                invalid_identifier:
+                  summary: Not a LinkedIn slug, LinkedIn URL or person ID
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid request parameters
+                      details:
+                        errors:
+                          - field: "investors.people_ids[0]"
+                            value: "https://crunchbase.com/person/jane-doe"
+                            message: "investors.people_ids[0] must be a LinkedIn slug, a LinkedIn profile URL or a person ID"
+                            code: INVALID_IDENTIFIER
         '401':
           description: Authentication error
           content:

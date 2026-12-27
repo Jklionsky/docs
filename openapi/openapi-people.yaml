@@ -284,6 +284,7 @@ paths:
 
                         Accepts LinkedIn slugs, LinkedIn URLs and person IDs, in any mix. The field is still called `investor_people_ids`, but it takes LinkedIn too.
                         A LinkedIn slug or URL we can't find returns a 400 error with code `PERSON_NOT_FOUND` that names it, and the whole request is refused. We don't check person IDs, so an ID that matches nobody gives no error.
+                        Any other value, such as a Crunchbase or Twitter/X link, returns a 400 error with code `INVALID_IDENTIFIER`.
                       items:
                         type: string
                       example: ["https://www.linkedin.com/in/eladgil/", "joshua-kushner-711b45230", "b3e9c7d1-2f4a-4d5e-9c1b-7a8f3e2d1c6a"]
@@ -687,6 +688,19 @@ paths:
                             value: "jane-doe"
                             message: "No person found for: jane-doe. Check the LinkedIn slug or URL, or find the person with /person/search."
                             code: PERSON_NOT_FOUND
+                invalid_identifier:
+                  summary: Not a LinkedIn slug, LinkedIn URL or person ID
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid request parameters
+                      details:
+                        errors:
+                          - field: "company.investor_people_ids[0]"
+                            value: "https://crunchbase.com/person/jane-doe"
+                            message: "company.investor_people_ids[0] must be a LinkedIn slug, a LinkedIn profile URL or a person ID"
+                            code: INVALID_IDENTIFIER
         '401':
           description: Authentication error
           content:
@@ -1130,7 +1144,7 @@ paths:
                   code: INSUFFICIENT_CREDITS
                   message: Not enough credits to unlock this phone number
                   details:
-                    credits_needed: 5
+                    credits_needed: 1
                     monthly_credits_remaining: 0
                     purchased_credits_remaining: 0
                 statusCode: 402
@@ -1852,8 +1866,8 @@ components:
               enum: [1]
             credits_used:
               type: integer
-              enum: [0, 5]
-              description: Five for a new unlock; zero when already unlocked.
+              enum: [0, 1]
+              description: One credit for a new unlock; zero when already unlocked.
             monthly_credits_remaining:
               type: integer
               nullable: true
