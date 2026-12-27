@@ -64,7 +64,9 @@ Other identifiers are currently not supported:
 - **`identifiers` on `POST /people`:** any value in another field returns the same code.
 - **Investor filters:** a LinkedIn slug we can't find returns a `400` error with code
   `PERSON_NOT_FOUND` that names it. Any value that is not a LinkedIn slug, a LinkedIn URL or
-  a person ID returns code `INVALID_IDENTIFIER`.
+  a person ID returns code `INVALID_IDENTIFIER`. Each filter takes up to 100 LinkedIn slugs
+  or URLs, and more than that returns code `TOO_MANY_ITEMS`. Person IDs don't count towards
+  the limit.
 
 On `POST` endpoints, `error.code` is `VALIDATION_ERROR` and the specific code is in
 `error.details.errors`. A refused request uses no credits.

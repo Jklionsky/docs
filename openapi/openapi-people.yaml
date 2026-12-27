@@ -282,9 +282,10 @@ paths:
                         Filter to people whose current employer has ever raised from any of these
                         people as an **angel investor** OR as a **lead partner** of an investing firm.
 
-                        Accepts LinkedIn slugs, LinkedIn URLs and person IDs, in any mix. The field is still called `investor_people_ids`, but it takes LinkedIn too.
+                        Accepts LinkedIn slugs or URLs (max 100) and person IDs (no limit), in any mix. The field is still called `investor_people_ids`, but it takes LinkedIn too.
                         A LinkedIn slug or URL we can't find returns a 400 error with code `PERSON_NOT_FOUND` that names it, and the whole request is refused. We don't check person IDs, so an ID that matches nobody gives no error.
                         Any other value, such as a Crunchbase or Twitter/X link, returns a 400 error with code `INVALID_IDENTIFIER`.
+                        More than 100 LinkedIn slugs or URLs returns a 400 error with code `TOO_MANY_ITEMS` and the message "company.investor_people_ids cannot exceed 100 LinkedIn slugs or URLs".
                       items:
                         type: string
                       example: ["https://www.linkedin.com/in/eladgil/", "joshua-kushner-711b45230", "b3e9c7d1-2f4a-4d5e-9c1b-7a8f3e2d1c6a"]

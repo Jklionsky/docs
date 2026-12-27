@@ -274,7 +274,7 @@
                       },
                       "people_ids": {
                         "type": "array",
-                        "description": "Matches deals where any of these people participated as an **angel investor**\nOR as a **lead partner** of an investing firm.\n\nAccepts LinkedIn slugs, LinkedIn URLs and person IDs, in any mix. The field is still called `people_ids`, but it takes LinkedIn too.\nA LinkedIn slug or URL we can't find returns a 400 error with code `PERSON_NOT_FOUND` that names it, and the whole request is refused. We don't check person IDs, so an ID that matches nobody gives no error.\nAny other value, such as a Crunchbase or Twitter/X link, returns a 400 error with code `INVALID_IDENTIFIER`.\n",
+                        "description": "Matches deals where any of these people participated as an **angel investor**\nOR as a **lead partner** of an investing firm.\n\nAccepts LinkedIn slugs or URLs (max 100) and person IDs (no limit), in any mix. The field is still called `people_ids`, but it takes LinkedIn too.\nA LinkedIn slug or URL we can't find returns a 400 error with code `PERSON_NOT_FOUND` that names it, and the whole request is refused. We don't check person IDs, so an ID that matches nobody gives no error.\nAny other value, such as a Crunchbase or Twitter/X link, returns a 400 error with code `INVALID_IDENTIFIER`.\nMore than 100 LinkedIn slugs or URLs returns a 400 error with code `TOO_MANY_ITEMS` and the message \"investors.people_ids cannot exceed 100 LinkedIn slugs or URLs\".\n",
                         "items": {
                           "type": "string"
                         },
@@ -2095,7 +2095,7 @@
                       },
                       "people_ids": {
                         "type": "array",
-                        "description": "Matches companies where any of these people participated in any round as an\n**angel investor** OR as a **lead partner** of an investing firm.\n\nAccepts LinkedIn slugs, LinkedIn URLs and person IDs, in any mix. The field is still called `people_ids`, but it takes LinkedIn too.\nA LinkedIn slug or URL we can't find returns a 400 error with code `PERSON_NOT_FOUND` that names it, and the whole request is refused. We don't check person IDs, so an ID that matches nobody gives no error.\nAny other value, such as a Crunchbase or Twitter/X link, returns a 400 error with code `INVALID_IDENTIFIER`.\n",
+                        "description": "Matches companies where any of these people participated in any round as an\n**angel investor** OR as a **lead partner** of an investing firm.\n\nAccepts LinkedIn slugs or URLs (max 100) and person IDs (no limit), in any mix. The field is still called `people_ids`, but it takes LinkedIn too.\nA LinkedIn slug or URL we can't find returns a 400 error with code `PERSON_NOT_FOUND` that names it, and the whole request is refused. We don't check person IDs, so an ID that matches nobody gives no error.\nAny other value, such as a Crunchbase or Twitter/X link, returns a 400 error with code `INVALID_IDENTIFIER`.\nMore than 100 LinkedIn slugs or URLs returns a 400 error with code `TOO_MANY_ITEMS` and the message \"investors.people_ids cannot exceed 100 LinkedIn slugs or URLs\".\n",
                         "items": {
                           "type": "string"
                         },
@@ -3955,7 +3955,7 @@
                       },
                       "investor_people_ids": {
                         "type": "array",
-                        "description": "Filter to people whose current employer has ever raised from any of these\npeople as an **angel investor** OR as a **lead partner** of an investing firm.\n\nAccepts LinkedIn slugs, LinkedIn URLs and person IDs, in any mix. The field is still called `investor_people_ids`, but it takes LinkedIn too.\nA LinkedIn slug or URL we can't find returns a 400 error with code `PERSON_NOT_FOUND` that names it, and the whole request is refused. We don't check person IDs, so an ID that matches nobody gives no error.\nAny other value, such as a Crunchbase or Twitter/X link, returns a 400 error with code `INVALID_IDENTIFIER`.\n",
+                        "description": "Filter to people whose current employer has ever raised from any of these\npeople as an **angel investor** OR as a **lead partner** of an investing firm.\n\nAccepts LinkedIn slugs or URLs (max 100) and person IDs (no limit), in any mix. The field is still called `investor_people_ids`, but it takes LinkedIn too.\nA LinkedIn slug or URL we can't find returns a 400 error with code `PERSON_NOT_FOUND` that names it, and the whole request is refused. We don't check person IDs, so an ID that matches nobody gives no error.\nAny other value, such as a Crunchbase or Twitter/X link, returns a 400 error with code `INVALID_IDENTIFIER`.\nMore than 100 LinkedIn slugs or URLs returns a 400 error with code `TOO_MANY_ITEMS` and the message \"company.investor_people_ids cannot exceed 100 LinkedIn slugs or URLs\".\n",
                         "items": {
                           "type": "string"
                         },
