@@ -78,13 +78,17 @@ directly to a detail endpoint instead of searching first:
 | Investor firm | [`GET /investor`](/api-reference/investors/get) | [`GET /investor/search`](/api-reference/investors/search) |
 | Person | [`GET /person`](/api-reference/people/get) | [`GET /person/search`](/api-reference/people/search) |
 
+For a person, the stable identifier is their LinkedIn slug or URL. Some person IDs are
+changing, so `GET /person` does not accept them. See
+[how to look people up](/api-reference/introduction#people).
+
 When you need verified contact information for an identified person, use
 [`GET /person/email`](/api-reference/people/email) or
-[`GET /person/phone`](/api-reference/people/phone). A new email or phone unlock costs
+[`GET /person/phone`](/api-reference/people/phone) with their LinkedIn slug or URL. A new email or phone unlock costs
 1 credit; repeat unlocks for the same account are free.
 
 For batch lookup, pass arrays of known identifiers to the corresponding collection
-endpoint. Use the singular `/search` routes primarily for fuzzy name resolution or
+endpoint. For people, that is `identifiers.linkedin_urls` on `POST /people`. Use the singular `/search` routes primarily for fuzzy name resolution or
 when an identifier might be ambiguous.
 
 ## Resolve filters before discovery
@@ -148,6 +152,7 @@ predictable and bypasses filters designed for those constraints.
 | Source companies | Resolve location and industry → `POST /companies` |
 | Analyze historical rounds | Resolve location and industry → `POST /deals` |
 | Inspect investors in returned rounds | `POST /deals` → `GET /deals/{id}/investors` |
+| Get the profile of an angel or partner on a deal | `GET /deals/{id}/investors` → `GET /person` with their LinkedIn link, when we have one |
 | Find firms by investment history | Resolve filters → `POST /investors` |
 | Find founders by employer and latest round | Resolve filters → `POST /people` with `person_type: company` |
 | Find angels or lead partners by investment history | Resolve filters → `POST /people` with `person_type: investor` |

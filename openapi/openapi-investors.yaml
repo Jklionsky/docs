@@ -1268,7 +1268,7 @@ components:
             format: uuid
         angel_investor_ids:
           type: array
-          description: UUIDs of angel investors (people) on this deal. Resolve via `/people/{id}`. Empty array when no angels.
+          description: "Person IDs of the angel investors on this deal. Use one with `GET /person/deals` or the investor filters (`investors.people_ids` on `POST /deals` and `POST /companies`, `company.investor_people_ids` on `POST /people`). For the person's profile or contact details you need their LinkedIn link: `GET /deals/{id}/investors` returns it when we have one. Empty array when no angels."
           items:
             type: string
             format: uuid
