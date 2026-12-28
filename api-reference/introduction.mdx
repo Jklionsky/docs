@@ -71,6 +71,10 @@ Other identifiers are currently not supported:
 On `POST` endpoints, `error.code` is `VALIDATION_ERROR` and the specific code is in
 `error.details.errors`. A refused request uses no credits.
 
+**Under maintenance:** the school and employer filters on `POST /people`
+(`person.education_schools` and `person.linkedin_companies`) return a `400` error with code
+`FILTER_UNDER_MAINTENANCE` for now. Remove them to run your search.
+
 - **POST /people** -- Discover individuals. Company mode returns founders or employees and can filter on the current employer's latest round without returning that funding data. Investor mode returns angels or lead partners attached to firms.
 - **GET /person** -- Get full person detail by LinkedIn slug or URL.
 - **GET /person/email** -- Unlock a person's verified email by LinkedIn slug or URL. Available with credits, including during active trials. New unlocks consume 1 credit; previously unlocked emails consume 0 credits.
