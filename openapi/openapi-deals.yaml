@@ -15,7 +15,7 @@ info:
     - `identifiers` - Look up specific deals by UUID
     - `deal` - Filter by deal attributes (financing type with pre/extension modifiers, size, date)
     - `company` - Filter by company attributes (location, industry, size, IPO status)
-    - `investors` - Filter by investor participation (firms or people, by UUID)
+    - `investors` - Filter by investor participation (firms by UUID, people by LinkedIn or person ID)
 
     ## Parameter Validation
     This API enforces strict parameter validation:
@@ -71,7 +71,7 @@ paths:
         - `identifiers` - Look up specific deals by UUID
         - `deal` - Filter by deal attributes (financing type, size, date)
         - `company` - Filter by company attributes (location, industry, size)
-        - `investors` - Filter by investor participation (firms or people, by UUID)
+        - `investors` - Filter by investor participation (firms by UUID, people by LinkedIn or person ID)
       operationId: searchDeals
       requestBody:
         required: true
@@ -222,13 +222,16 @@ paths:
                     people_ids:
                       type: array
                       description: |
-                        Person UUIDs — matches deals where any of these people participated as an
-                        **angel investor** OR as a **lead partner** of an investing firm.
-                        Resolve via `/people/{id}`.
+                        Matches deals where any of these people participated as an **angel investor**
+                        OR as a **lead partner** of an investing firm.
+
+                        Accepts LinkedIn slugs or URLs (max 100) and person IDs (no limit), in any mix. The field is still called `people_ids`, but it takes LinkedIn too.
+                        A LinkedIn slug or URL we can't find returns a 400 error with code `PERSON_NOT_FOUND` that names it, and the whole request is refused. We don't check person IDs, so an ID that matches nobody gives no error.
+                        Any other value, such as a Crunchbase or Twitter/X link, returns a 400 error with code `INVALID_IDENTIFIER`.
+                        More than 100 LinkedIn slugs or URLs returns a 400 error with code `TOO_MANY_ITEMS` and the message "investors.people_ids cannot exceed 100 LinkedIn slugs or URLs".
                       items:
                         type: string
-                        format: uuid
-                      example: ["b3e9c7d1-2f4a-4d5e-9c1b-7a8f3e2d1c6a"]
+                      example: ["https://www.linkedin.com/in/eladgil/", "joshua-kushner-711b45230", "b3e9c7d1-2f4a-4d5e-9c1b-7a8f3e2d1c6a"]
                 page:
                   type: integer
                   minimum: 0
@@ -343,11 +346,38 @@ paths:
                   - data
                   - meta
         '400':
-          description: Bad Request - Invalid parameter types or malformed JSON
+          description: Bad Request - Invalid parameter types, malformed JSON, or a person in `investors.people_ids` that we can't find or read. The specific code and message are in `error.details.errors`. A refused request uses no credits.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidationError'
+              examples:
+                person_not_found:
+                  summary: LinkedIn slug not found
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid request parameters
+                      details:
+                        errors:
+                          - field: investors.people_ids
+                            value: "jane-doe"
+                            message: "No person found for: jane-doe. Check the LinkedIn slug or URL, or find the person with /person/search."
+                            code: PERSON_NOT_FOUND
+                invalid_identifier:
+                  summary: Not a LinkedIn slug, LinkedIn URL or person ID
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid request parameters
+                      details:
+                        errors:
+                          - field: "investors.people_ids[0]"
+                            value: "https://crunchbase.com/person/jane-doe"
+                            message: "investors.people_ids[0] must be a LinkedIn slug, a LinkedIn profile URL or a person ID"
+                            code: INVALID_IDENTIFIER
         '401':
           description: Authentication error
           content:
@@ -574,7 +604,9 @@ paths:
       description: |
         Use this endpoint after identifying a deal when investor IDs in the deal record
         need to be resolved into the complete investor lineup. It returns firm investors,
-        associated people, angel investors, lead status, and profile links for one deal.
+        associated people, angel investors, lead status, and profile links for one deal. Each
+        person includes their LinkedIn link when we have one, which is what `GET /person`,
+        `GET /person/email` and `GET /person/phone` need.
 
         Do not use this endpoint to discover investors across many deals. Use
         `POST /investors` when the desired result is a list of firms, or `POST /people`
@@ -797,7 +829,7 @@ components:
           example: ["c5a3f6ac-f6c9-4686-aa6e-12aeb7419b82"]
         angel_investor_ids:
           type: array
-          description: UUIDs of angel investors (people) who participated in this deal. Resolve via `/people/{id}`. Empty array when no angels.
+          description: "Person IDs of the angel investors on this deal. Use one with `GET /person/deals` or the investor filters (`investors.people_ids` on `POST /deals` and `POST /companies`, `company.investor_people_ids` on `POST /people`). For the person's profile or contact details you need their LinkedIn link: `GET /deals/{id}/investors` returns it when we have one. Empty array when no angels."
           items:
             type: string
             format: uuid
@@ -855,7 +887,7 @@ components:
           example: true
         personnel:
           type: array
-          description: Key personnel (partners) at this firm involved in this deal. Each entry is a person record joinable to /people/{id}.
+          description: Key personnel (partners) at this firm involved in this deal. Each entry has the person's ID, and their LinkedIn link when we have one.
           items:
             $ref: '#/components/schemas/PersonnelMember'
           example:
@@ -895,14 +927,14 @@ components:
         id:
           type: string
           format: uuid
-          description: Person UUID. Resolves via /people/{id}.
+          description: "Person ID. Use it with `GET /person/deals` or the investor filters (`investors.people_ids` on `POST /deals` and `POST /companies`, `company.investor_people_ids` on `POST /people`). For the profile or contact details, use `linkedin` instead."
         name:
           type: string
           nullable: true
         linkedin:
           type: string
           nullable: true
-          description: LinkedIn URL.
+          description: LinkedIn person URL, when we have one. Use it with every people endpoint.
         crunchbase:
           type: string
           nullable: true
@@ -921,7 +953,7 @@ components:
         id:
           type: string
           format: uuid
-          description: Person UUID for the angel. Resolves via /people/{id}.
+          description: "Person ID. Use it with `GET /person/deals` or the investor filters (`investors.people_ids` on `POST /deals` and `POST /companies`, `company.investor_people_ids` on `POST /people`). For the profile or contact details, use `linkedin` instead."
         name:
           type: string
           nullable: true
@@ -933,6 +965,7 @@ components:
         linkedin:
           type: string
           nullable: true
+          description: LinkedIn person URL, when we have one. Use it with every people endpoint.
         crunchbase:
           type: string
           nullable: true

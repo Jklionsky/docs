@@ -44,12 +44,39 @@ match historical deals rather than only each company's latest deal. Use
 - **GET /investor/search** -- Resolve a fuzzy firm name or uncertain identifier. Skip it when a reliable domain or LinkedIn URL is already available.
 
 ### People
+**How to look people up:** search with anything, use a LinkedIn slug or URL for the
+person, and use LinkedIn or their ID for their investments. If you have neither, start with
+[`GET /person/search`](/api-reference/people/search). Our people data is moving to
+LinkedIn, so some person IDs are changing.
+
+| Where | What it accepts |
+|-------|-----------------|
+| `GET /person/search` | Name, LinkedIn, Crunchbase, Twitter/X, or person ID |
+| `GET /person`, `GET /person/email`, `GET /person/phone` | LinkedIn |
+| `identifiers` on `POST /people` | LinkedIn, in `linkedin_urls` |
+| `GET /person/deals` | LinkedIn or person ID |
+| Investor filters: `investors.people_ids` on `POST /deals` and `POST /companies`, `company.investor_people_ids` on `POST /people` | LinkedIn and person IDs, in any mix |
+
+Other identifiers are currently not supported:
+
+- **`GET` endpoints:** a request with only unsupported identifiers returns a `400` error with
+  code `IDENTIFIER_NOT_SUPPORTED`. If you also send a supported one, that one is used.
+- **`identifiers` on `POST /people`:** any value in another field returns the same code.
+- **Investor filters:** a LinkedIn slug we can't find returns a `400` error with code
+  `PERSON_NOT_FOUND` that names it. Any value that is not a LinkedIn slug, a LinkedIn URL or
+  a person ID returns code `INVALID_IDENTIFIER`. Each filter takes up to 100 LinkedIn slugs
+  or URLs, and more than that returns code `TOO_MANY_ITEMS`. Person IDs don't count towards
+  the limit.
+
+On `POST` endpoints, `error.code` is `VALIDATION_ERROR` and the specific code is in
+`error.details.errors`. A refused request uses no credits.
+
 - **POST /people** -- Discover individuals. Company mode returns founders or employees and can filter on the current employer's latest round without returning that funding data. Investor mode returns angels or lead partners attached to firms.
-- **GET /person** -- Get full person detail by UUID, LinkedIn, Crunchbase, or Twitter. Pass a known LinkedIn URL directly instead of searching first.
-- **GET /person/email** -- Unlock a person's verified email by UUID, LinkedIn, Crunchbase, or Twitter. Available with credits, including during active trials. New unlocks consume 1 credit; previously unlocked emails consume 0 credits.
-- **GET /person/phone** -- Unlock a person's verified phone number by UUID, LinkedIn, Crunchbase, or Twitter. Available with credits, including during active trials. New unlocks consume 1 credit; previously unlocked numbers consume 0 credits.
-- **GET /person/deals** -- Retrieve every deal a person has participated in as an investor (angel plus lead/firm deals), including related source articles.
-- **GET /person/search** -- Resolve a fuzzy person name or uncertain identifier across both investors and non-investors. Skip it when a reliable LinkedIn URL is already available.
+- **GET /person** -- Get full person detail by LinkedIn slug or URL.
+- **GET /person/email** -- Unlock a person's verified email by LinkedIn slug or URL. Available with credits, including during active trials. New unlocks consume 1 credit; previously unlocked emails consume 0 credits.
+- **GET /person/phone** -- Unlock a person's verified phone number by LinkedIn slug or URL. Available with credits, including during active trials. New unlocks consume 1 credit; previously unlocked numbers consume 0 credits.
+- **GET /person/deals** -- Retrieve every deal a person has participated in as an investor (angel plus lead/firm deals), including related source articles, by LinkedIn or person ID.
+- **GET /person/search** -- Resolve a fuzzy person name or uncertain identifier across both investors and non-investors. It accepts a name or any identifier. Crunchbase and Twitter/X mostly find investors, because newly added people have neither, so an empty result does not mean the person is missing. Skip it when a reliable LinkedIn URL is already available.
 
 ### Filters
 - **GET /industry/search** -- Look up industries and super categories by name with fuzzy matching and relevance scoring; optionally filter by type (`INDUSTRY` or `SUPER_CATEGORY`).

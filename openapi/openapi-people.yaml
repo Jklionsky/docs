@@ -16,8 +16,9 @@ info:
     queries (e.g. "founders at fintech companies who also invested in AI startups") work natively.
 
     Filter sections:
-    - `identifiers` — look up specific people by UUID, LinkedIn, Crunchbase, or Twitter
-    - `person` — role, contact info available, job title, education, prior employers
+    - `identifiers` — look up specific people by LinkedIn slug or URL
+    - `person` — role, contact info available, job title. The education and prior-employer
+      filters are under maintenance and return an error for now.
     - `company` — current employer attributes (industry, location, IPO status, funding, etc.).
       Includes nested `company.latest_deal` for the current employer's most recent round.
     - `investor` — investor firm attributes for people who invest. Includes nested
@@ -61,13 +62,16 @@ info:
     `investor_highlights` is `null` and `is_investor` / `is_angel` / `has_led_deal` are `false`.
     Pure employees and pure angels have the same shape — only the values differ.
 
-    ## Person identifiers (for `/person`)
-    Detail endpoint uses query parameters — exactly one of `?id=`, `?linkedin=`,
-    `?crunchbase=`, or `?twitter=`. Examples:
-    - `GET /person?id=550e8400-e29b-41d4-a716-446655440000`
-    - `GET /person?linkedin=https://linkedin.com/in/jane-doe-12345`
-    - `GET /person?crunchbase=https://crunchbase.com/person/jane-doe`
-    - `GET /person?twitter=https://x.com/janedoe`
+    ## How to look people up
+    Search with anything, use a LinkedIn slug or URL for the person, and use LinkedIn or their
+    ID for their investments. If you have neither, start with `/person/search`.
+    Our people data is moving to LinkedIn, so some person IDs are changing.
+
+    | Endpoint | Accepts |
+    |---|---|
+    | `/person/search` | Name, LinkedIn, Crunchbase, Twitter/X, ID |
+    | `/person`, `/person/email`, `/person/phone` | LinkedIn |
+    | `/person/deals` | LinkedIn, ID |
 
     ## Money units
     All monetary values in request and response are in **actual USD** (not millions). For example,
@@ -95,6 +99,10 @@ paths:
       description: |
         Use this endpoint when the requested result is a list of people.
 
+        **How to look people up:** search with anything, use a LinkedIn slug or URL for the
+        person, and use LinkedIn or their ID for their investments. If you have neither, start
+        with `/person/search`. Our people data is moving to LinkedIn, so some person IDs are changing.
+
         With `person_type: company`, it returns founders, executives, or employees based on
         their current employer. Filters under `company.latest_deal` apply only to that
         employer's latest funding round, like `POST /companies`; funding information is used
@@ -109,8 +117,8 @@ paths:
 
         ## Request Body Structure
         Send a JSON body with up to 4 filter sections plus pagination/sort at the top level:
-        - `identifiers` - Look up specific people by UUID, LinkedIn, Crunchbase, or Twitter
-        - `person` - Filter by person attributes (role, contact info, job title, education, prior employers)
+        - `identifiers` - Look up specific people by LinkedIn slug or URL
+        - `person` - Filter by person attributes (role, contact info, job title). The education and prior-employer filters are under maintenance and return an error for now.
         - `company` - Filter by current employer attributes (industry, location, funding, IPO status, etc.)
         - `investor` - Filter by investor activity (firm, deal characteristics, portfolio companies)
       operationId: searchPeople
@@ -135,40 +143,40 @@ paths:
                   example: company
                 identifiers:
                   type: object
-                  description: Look up specific people by identifier
+                  description: Look up specific people by LinkedIn. Use `linkedin_urls`; the other fields are currently not supported.
                   properties:
                     ids:
                       type: array
-                      description: Person UUIDs
+                      deprecated: true
+                      description: Person IDs. Currently not supported. Any value returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin_urls` instead. If you don't have the LinkedIn slug or URL, find it with `/person/search`.
                       items:
                         type: string
                         format: uuid
-                      example: ["550e8400-e29b-41d4-a716-446655440000"]
                     linkedin_urls:
                       type: array
-                      description: LinkedIn person URLs (max 100)
+                      description: LinkedIn person slugs or URLs (max 100)
                       items:
                         type: string
                       example: ["https://linkedin.com/in/jane-doe-12345", "https://linkedin.com/in/john-smith"]
                     crunchbase_urls:
                       type: array
-                      description: Crunchbase person URLs (max 100)
+                      deprecated: true
+                      description: Crunchbase person URLs. Currently not supported. Any value returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin_urls` instead. If you don't have the LinkedIn slug or URL, find it with `/person/search`.
                       items:
                         type: string
-                      example: ["https://crunchbase.com/person/jane-doe", "https://www.crunchbase.com/person/john-smith"]
                     twitter_urls:
                       type: array
-                      description: Twitter/X URLs (max 100)
+                      deprecated: true
+                      description: Twitter/X URLs. Currently not supported. Any value returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin_urls` instead. If you don't have the LinkedIn slug or URL, find it with `/person/search`.
                       items:
                         type: string
-                      example: ["https://x.com/janedoe", "https://x.com/johnsmith"]
                 person:
                   type: object
                   description: Person attribute filters
                   properties:
                     roles:
                       type: array
-                      description: Person's role at their current employer
+                      description: Person's role at their current employer. `key_person` covers founders, CEOs and other senior leaders, such as a CTO, CFO, vice president or head of a department.
                       items:
                         type: string
                         enum: ['founder', 'ceo', 'key_person']
@@ -188,16 +196,14 @@ paths:
                       example: ["ceo", "cto", "vp-engineering"]
                     education_schools:
                       type: array
-                      description: Education institution IDs
+                      description: Filter by school. Under maintenance. For now, any value in this filter returns a 400 error with code `FILTER_UNDER_MAINTENANCE`.
                       items:
                         type: string
-                      example: ["stanford-university", "mit"]
                     linkedin_companies:
                       type: array
-                      description: Filter by previous/current employer LinkedIn company IDs
+                      description: Filter by previous/current employer. Under maintenance. For now, any value in this filter returns a 400 error with code `FILTER_UNDER_MAINTENANCE`.
                       items:
                         type: string
-                      example: ["google", "meta"]
                 company:
                   type: object
                   description: Current-employer attribute filters. Setting any field implicitly requires the person to have a current employer.
@@ -273,13 +279,16 @@ paths:
                     investor_people_ids:
                       type: array
                       description: |
-                        Person UUIDs — filter to people whose current employer has ever raised
-                        from any of these people as an **angel investor** OR as a **lead partner**
-                        of an investing firm. Resolve via `/people/{id}`.
+                        Filter to people whose current employer has ever raised from any of these
+                        people as an **angel investor** OR as a **lead partner** of an investing firm.
+
+                        Accepts LinkedIn slugs or URLs (max 100) and person IDs (no limit), in any mix. The field is still called `investor_people_ids`, but it takes LinkedIn too.
+                        A LinkedIn slug or URL we can't find returns a 400 error with code `PERSON_NOT_FOUND` that names it, and the whole request is refused. We don't check person IDs, so an ID that matches nobody gives no error.
+                        Any other value, such as a Crunchbase or Twitter/X link, returns a 400 error with code `INVALID_IDENTIFIER`.
+                        More than 100 LinkedIn slugs or URLs returns a 400 error with code `TOO_MANY_ITEMS` and the message "company.investor_people_ids cannot exceed 100 LinkedIn slugs or URLs".
                       items:
                         type: string
-                        format: uuid
-                      example: ["b3e9c7d1-2f4a-4d5e-9c1b-7a8f3e2d1c6a"]
+                      example: ["https://www.linkedin.com/in/eladgil/", "joshua-kushner-711b45230", "b3e9c7d1-2f4a-4d5e-9c1b-7a8f3e2d1c6a"]
                     latest_deal:
                       type: object
                       description: Nested. Filters on the current employer's most recent funding round.
@@ -632,11 +641,67 @@ paths:
                   - data
                   - meta
         '400':
-          description: Validation error (invalid types, dates, enums, or empty `search_query`)
+          description: |
+            Validation error: invalid types, dates, enums, an empty `search_query`, an identifier that is
+            not supported, a filter that is under maintenance, or a LinkedIn slug we can't find. The
+            specific code and message are in `error.details.errors`. A refused request uses no credits.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidationError'
+              examples:
+                identifier_not_supported:
+                  summary: Identifier not supported
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid request parameters
+                      details:
+                        errors:
+                          - field: identifiers.ids
+                            value: "550e8400-e29b-41d4-a716-446655440000"
+                            message: "Looking up a person by ID is currently not supported. Use their LinkedIn slug or URL instead. If you don't have it, you can find it with /person/search."
+                            code: IDENTIFIER_NOT_SUPPORTED
+                filter_under_maintenance:
+                  summary: Filter under maintenance
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid request parameters
+                      details:
+                        errors:
+                          - field: person.education_schools
+                            value: "1792"
+                            message: "person.education_schools is under maintenance and can't be used right now. Remove it to run this search."
+                            code: FILTER_UNDER_MAINTENANCE
+                person_not_found:
+                  summary: LinkedIn slug not found
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid request parameters
+                      details:
+                        errors:
+                          - field: company.investor_people_ids
+                            value: "jane-doe"
+                            message: "No person found for: jane-doe. Check the LinkedIn slug or URL, or find the person with /person/search."
+                            code: PERSON_NOT_FOUND
+                invalid_identifier:
+                  summary: Not a LinkedIn slug, LinkedIn URL or person ID
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Invalid request parameters
+                      details:
+                        errors:
+                          - field: "company.investor_people_ids[0]"
+                            value: "https://crunchbase.com/person/jane-doe"
+                            message: "company.investor_people_ids[0] must be a LinkedIn slug, a LinkedIn profile URL or a person ID"
+                            code: INVALID_IDENTIFIER
         '401':
           description: Authentication error
           content:
@@ -690,51 +755,51 @@ paths:
       summary: Get person details by identifier
       description: |
         Use this endpoint when one person is already identified and their full profile is
-        required. Prefer a LinkedIn URL when available; it can be passed directly without
-        calling `/person/search` first.
+        required. Pass their LinkedIn slug or URL as `linkedin`.
 
-        Use `/person/search` for fuzzy name resolution or an uncertain identifier. Use
-        `POST /people` to discover or batch-retrieve multiple people.
+        **How to look people up:** search with anything, use a LinkedIn slug or URL for the
+        person, and use LinkedIn or their ID for their investments. If you have neither, start
+        with `/person/search`. Our people data is moving to LinkedIn, so some person IDs are changing.
 
-        Provide ONE of the following query parameters to identify the person:
-        - `id` - Person UUID
-        - `linkedin` - LinkedIn person URL
-        - `crunchbase` - Crunchbase person URL
-        - `twitter` - Twitter/X URL
+        `id`, `crunchbase` and `twitter` are currently not supported here. If one of them is sent
+        together with `linkedin`, `linkedin` is used. If it is sent alone, the request returns a 400
+        error with code `IDENTIFIER_NOT_SUPPORTED`.
+
+        Use `POST /people` to discover or batch-retrieve multiple people.
 
         Returns the same constant unified shape as the list endpoint, with **full**
         employment and education history (no per-section limit).
       operationId: getPerson
       parameters:
-        - name: id
-          in: query
-          required: false
-          description: Person UUID
-          schema:
-            type: string
-            format: uuid
-          example: "550e8400-e29b-41d4-a716-446655440000"
         - name: linkedin
           in: query
           required: false
-          description: LinkedIn person URL
+          description: LinkedIn person slug or URL
           schema:
             type: string
           example: "https://www.linkedin.com/in/eladgil/"
+        - name: id
+          in: query
+          required: false
+          deprecated: true
+          description: "Person ID. Currently not supported: a request that relies on it returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin` instead. If you don't have it, find it with `/person/search`."
+          schema:
+            type: string
+            format: uuid
         - name: crunchbase
           in: query
           required: false
-          description: Crunchbase person URL
+          deprecated: true
+          description: "Crunchbase person slug or URL. Currently not supported: a request that relies on it returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin` instead. If you don't have it, find it with `/person/search`."
           schema:
             type: string
-          example: "https://crunchbase.com/person/jane-doe"
         - name: twitter
           in: query
           required: false
-          description: Twitter/X URL
+          deprecated: true
+          description: "Twitter/X handle or URL. Currently not supported: a request that relies on it returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin` instead. If you don't have it, find it with `/person/search`."
           schema:
             type: string
-          example: "https://x.com/janedoe"
       responses:
         '200':
           description: Successful response with person data
@@ -776,11 +841,16 @@ paths:
                         type: integer
                         nullable: true
         '400':
-          description: Missing or invalid identifier (no query param provided, or invalid UUID / URL)
+          description: Missing, invalid or unsupported identifier. A refused request uses no credits.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/InvalidIdentifierError'
+              example:
+                success: false
+                error:
+                  code: IDENTIFIER_NOT_SUPPORTED
+                  message: "Looking up a person by ID is currently not supported. Use their LinkedIn slug or URL instead. If you don't have it, you can find it with /person/search."
         '401':
           description: Authentication error
           content:
@@ -822,10 +892,15 @@ paths:
       summary: Unlock a person's verified email by identifier
       description: |
         Use this endpoint only when a verified email is explicitly required for an identified
-        person. Return a verified email for a person identified by UUID, LinkedIn, Crunchbase,
-        or Twitter/X. Provide one identifier. If multiple identifiers are supplied, the
-        endpoint uses the first non-empty value in this order: `id`, `linkedin`,
-        `crunchbase`, `twitter`.
+        person. Pass their LinkedIn slug or URL as `linkedin`.
+
+        **How to look people up:** search with anything, use a LinkedIn slug or URL for the
+        person, and use LinkedIn or their ID for their investments. If you have neither, start
+        with `/person/search`. Our people data is moving to LinkedIn, so some person IDs are changing.
+
+        `id`, `crunchbase` and `twitter` are currently not supported here. If one of them is sent
+        together with `linkedin`, `linkedin` is used. If it is sent alone, the request returns a 400
+        error with code `IDENTIFIER_NOT_SUPPORTED`.
 
         A newly created unlock costs 1 credit. Repeating the request for an email the
         same user already unlocked costs 0 credits. Unlock ownership persists across API
@@ -834,35 +909,35 @@ paths:
         Available with credits, including during active trials.
       operationId: getPersonEmail
       parameters:
-        - name: id
-          in: query
-          required: false
-          description: Fundable person UUID
-          schema:
-            type: string
-            format: uuid
-          example: "550e8400-e29b-41d4-a716-446655440000"
         - name: linkedin
           in: query
           required: false
-          description: LinkedIn person URL, slug, or supported normalized identifier
+          description: LinkedIn person slug or URL
           schema:
             type: string
           example: "https://www.linkedin.com/in/eladgil/"
+        - name: id
+          in: query
+          required: false
+          deprecated: true
+          description: "Person ID. Currently not supported: a request that relies on it returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin` instead. If you don't have it, find it with `/person/search`."
+          schema:
+            type: string
+            format: uuid
         - name: crunchbase
           in: query
           required: false
-          description: Crunchbase person URL or supported normalized identifier
+          deprecated: true
+          description: "Crunchbase person slug or URL. Currently not supported: a request that relies on it returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin` instead. If you don't have it, find it with `/person/search`."
           schema:
             type: string
-          example: "https://www.crunchbase.com/person/jane-doe"
         - name: twitter
           in: query
           required: false
-          description: Twitter/X URL or handle
+          deprecated: true
+          description: "Twitter/X handle or URL. Currently not supported: a request that relies on it returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin` instead. If you don't have it, find it with `/person/search`."
           schema:
             type: string
-          example: "https://x.com/janedoe"
       responses:
         '200':
           description: Verified email returned successfully
@@ -871,19 +946,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/PersonEmailResponse'
         '400':
-          description: Missing or invalid person identifier
+          description: Missing, invalid or unsupported person identifier. A refused request uses no credits.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PersonEmailError'
-              example:
-                success: false
-                error:
-                  code: MISSING_IDENTIFIER
-                  message: Person identifier is required
-                  details:
-                    help: Provide id, linkedin, crunchbase, or twitter.
-                statusCode: 400
+              examples:
+                identifier_not_supported:
+                  summary: Identifier not supported
+                  value:
+                    success: false
+                    error:
+                      code: IDENTIFIER_NOT_SUPPORTED
+                      message: "Looking up a person by ID is currently not supported. Use their LinkedIn slug or URL instead. If you don't have it, you can find it with /person/search."
+                    statusCode: 400
+                missing_identifier:
+                  summary: No identifier sent
+                  value:
+                    success: false
+                    error:
+                      code: MISSING_IDENTIFIER
+                      message: Person identifier is required
+                    statusCode: 400
         '401':
           description: Authentication error
           content:
@@ -967,10 +1051,15 @@ paths:
       summary: Unlock a person's verified phone number by identifier
       description: |
         Use this endpoint only when a verified phone number is explicitly required for an identified
-        person. Return a verified phone number for a person identified by UUID, LinkedIn, Crunchbase,
-        or Twitter/X. Provide one identifier. If multiple identifiers are supplied, the
-        endpoint uses the first non-empty value in this order: `id`, `linkedin`,
-        `crunchbase`, `twitter`.
+        person. Pass their LinkedIn slug or URL as `linkedin`.
+
+        **How to look people up:** search with anything, use a LinkedIn slug or URL for the
+        person, and use LinkedIn or their ID for their investments. If you have neither, start
+        with `/person/search`. Our people data is moving to LinkedIn, so some person IDs are changing.
+
+        `id`, `crunchbase` and `twitter` are currently not supported here. If one of them is sent
+        together with `linkedin`, `linkedin` is used. If it is sent alone, the request returns a 400
+        error with code `IDENTIFIER_NOT_SUPPORTED`.
 
         A newly created unlock costs 1 credit. Repeating the request for a phone number the
         same account already unlocked costs 0 credits. Unlock ownership persists across API
@@ -979,35 +1068,35 @@ paths:
         Available with credits, including during active trials.
       operationId: getPersonPhone
       parameters:
-        - name: id
-          in: query
-          required: false
-          description: Fundable person UUID
-          schema:
-            type: string
-            format: uuid
-          example: "550e8400-e29b-41d4-a716-446655440000"
         - name: linkedin
           in: query
           required: false
-          description: LinkedIn person URL, slug, or supported normalized identifier
+          description: LinkedIn person slug or URL
           schema:
             type: string
           example: "https://www.linkedin.com/in/eladgil/"
+        - name: id
+          in: query
+          required: false
+          deprecated: true
+          description: "Person ID. Currently not supported: a request that relies on it returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin` instead. If you don't have it, find it with `/person/search`."
+          schema:
+            type: string
+            format: uuid
         - name: crunchbase
           in: query
           required: false
-          description: Crunchbase person URL or supported normalized identifier
+          deprecated: true
+          description: "Crunchbase person slug or URL. Currently not supported: a request that relies on it returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin` instead. If you don't have it, find it with `/person/search`."
           schema:
             type: string
-          example: "https://www.crunchbase.com/person/jane-doe"
         - name: twitter
           in: query
           required: false
-          description: Twitter/X URL or handle
+          deprecated: true
+          description: "Twitter/X handle or URL. Currently not supported: a request that relies on it returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin` instead. If you don't have it, find it with `/person/search`."
           schema:
             type: string
-          example: "https://x.com/janedoe"
       responses:
         '200':
           description: Verified phone returned successfully
@@ -1016,19 +1105,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/PersonPhoneResponse'
         '400':
-          description: Missing or invalid person identifier
+          description: Missing, invalid or unsupported person identifier. A refused request uses no credits.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PersonPhoneError'
-              example:
-                success: false
-                error:
-                  code: MISSING_IDENTIFIER
-                  message: Person identifier is required
-                  details:
-                    help: Provide id, linkedin, crunchbase, or twitter.
-                statusCode: 400
+              examples:
+                identifier_not_supported:
+                  summary: Identifier not supported
+                  value:
+                    success: false
+                    error:
+                      code: IDENTIFIER_NOT_SUPPORTED
+                      message: "Looking up a person by ID is currently not supported. Use their LinkedIn slug or URL instead. If you don't have it, you can find it with /person/search."
+                    statusCode: 400
+                missing_identifier:
+                  summary: No identifier sent
+                  value:
+                    success: false
+                    error:
+                      code: MISSING_IDENTIFIER
+                      message: Person identifier is required
+                    statusCode: 400
         '401':
           description: Authentication error
           content:
@@ -1047,7 +1145,7 @@ paths:
                   code: INSUFFICIENT_CREDITS
                   message: Not enough credits to unlock this phone number
                   details:
-                    credits_needed: 5
+                    credits_needed: 1
                     monthly_credits_remaining: 0
                     purchased_credits_remaining: 0
                 statusCode: 402
@@ -1140,47 +1238,48 @@ paths:
       description: |
         Use this endpoint when a person is already identified and their investment history
         is required. It returns deals the person joined as an angel plus lead or firm deals.
-        Prefer a LinkedIn URL when available; it can be passed directly without first calling
-        `/person/search`.
+        Pass their LinkedIn slug or URL as `linkedin`, or their person ID as `id`. If both are
+        sent, `id` is used.
 
-        Provide ONE of the following query parameters to identify the person:
-        - `id` - Person UUID
-        - `linkedin` - LinkedIn person URL
-        - `crunchbase` - Crunchbase person URL
-        - `twitter` - Twitter/X URL
+        **How to look people up:** search with anything, use a LinkedIn slug or URL for the
+        person, and use LinkedIn or their ID for their investments. If you have neither, start
+        with `/person/search`. Our people data is moving to LinkedIn, so some person IDs are changing.
+
+        `crunchbase` and `twitter` are currently not supported here. If one of them is sent
+        without `id` or `linkedin`, the request returns a 400 error with code
+        `IDENTIFIER_NOT_SUPPORTED`.
 
         The response includes the person's investment deals with pagination.
       operationId: getPersonDeals
       parameters:
-        - name: id
-          in: query
-          description: Person UUID
-          required: false
-          schema:
-            type: string
-            format: uuid
-          example: "550e8400-e29b-41d4-a716-446655440000"
         - name: linkedin
           in: query
-          description: LinkedIn person URL
+          description: LinkedIn person slug or URL
           required: false
           schema:
             type: string
           example: "https://www.linkedin.com/in/eladgil/"
+        - name: id
+          in: query
+          description: "Person ID. Some person IDs changed in our data update. If yours is not found, use `linkedin` instead."
+          required: false
+          schema:
+            type: string
+            format: uuid
         - name: crunchbase
           in: query
-          description: Crunchbase person URL
+          description: "Crunchbase person slug or URL. Currently not supported: a request that relies on it returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin` or `id` instead. You can find both with `/person/search`."
           required: false
+          deprecated: true
           schema:
             type: string
-          example: "https://crunchbase.com/person/jane-doe"
         - name: twitter
           in: query
-          description: Twitter/X URL
+          description: "Twitter/X handle or URL. Currently not supported: a request that relies on it returns a 400 error with code `IDENTIFIER_NOT_SUPPORTED`. Use `linkedin` or `id` instead. You can find both with `/person/search`."
           required: false
+          deprecated: true
           schema:
             type: string
-          example: "https://x.com/janedoe"
         - name: page
           in: query
           description: Page number (0-based)
@@ -1239,7 +1338,7 @@ paths:
                   - data
                   - meta
         '400':
-          description: Validation error (missing or invalid identifier)
+          description: Missing, invalid or unsupported identifier. A refused request uses no credits.
           content:
             application/json:
               schema:
@@ -1253,10 +1352,11 @@ paths:
                     properties:
                       code:
                         type: string
-                        enum: [MISSING_IDENTIFIER, INVALID_ID]
-                        example: "MISSING_IDENTIFIER"
+                        enum: [MISSING_IDENTIFIER, INVALID_ID, INVALID_IDENTIFIER, IDENTIFIER_NOT_SUPPORTED]
+                        example: "IDENTIFIER_NOT_SUPPORTED"
                       message:
                         type: string
+                        example: "Looking up a person's deals by Crunchbase is currently not supported. Use their LinkedIn slug or URL, or their ID. You can find both with /person/search."
                       details:
                         type: object
         '401':
@@ -1284,7 +1384,8 @@ paths:
                         example: "PERSON_NOT_FOUND"
                       message:
                         type: string
-                        example: "Person not found"
+                        description: When the lookup was by `id`, the message also says that some person IDs changed and to use LinkedIn instead.
+                        example: "Person not found. Some person IDs changed in our data update. Use their LinkedIn slug or URL instead, or find them with /person/search."
         '402':
           description: Insufficient credits to complete request
           content:
@@ -1318,17 +1419,27 @@ paths:
         If a reliable LinkedIn URL is already available, skip this search and pass it directly
         to `GET /person` for one full profile or to `POST /people` for a batch lookup.
 
+        **How to look people up:** search with anything, use a LinkedIn slug or URL for the
+        person, and use LinkedIn or their ID for their investments. If you have neither, start
+        with `/person/search`. Our people data is moving to LinkedIn, so some person IDs are changing.
+
+        This is the endpoint that accepts everything. Each result has the person's ID and their
+        LinkedIn link when we have one, for use with the other people endpoints.
+
         Exactly one parameter must be provided.
 
         **Search types:**
         - `name` — Fuzzy name search across both investors AND non-investor people (founders, employees). Returns up to 10 results.
-        - `id` — Person UUID lookup (returns 0 or 1)
+        - `id` — Person ID lookup (returns 0 or 1)
         - `linkedin` — LinkedIn person URL or slug
         - `crunchbase` — Crunchbase person URL or slug
         - `twitter` — Twitter/X URL or handle
 
+        Crunchbase and Twitter/X mostly find investors, because newly added people have neither.
+        An empty result does not mean the person is missing: try their name or LinkedIn.
+
         `person_type` on each result indicates which pool the row came from
-        (`investor` wins when a person is in both). For full person detail, use `/person`.
+        (`investor` wins when a person is in both). For full person detail, pass `linkedin_url` to `/person`.
       operationId: searchPerson
       parameters:
         - name: name
@@ -1341,7 +1452,7 @@ paths:
         - name: id
           in: query
           required: false
-          description: Person UUID
+          description: Person ID
           schema:
             type: string
             format: uuid
@@ -1349,21 +1460,21 @@ paths:
         - name: linkedin
           in: query
           required: false
-          description: LinkedIn person URL
+          description: LinkedIn person slug or URL
           schema:
             type: string
           example: "https://www.linkedin.com/in/eladgil/"
         - name: crunchbase
           in: query
           required: false
-          description: Crunchbase person URL
+          description: Crunchbase person slug or URL. Mostly finds investors.
           schema:
             type: string
           example: "https://crunchbase.com/person/jane-doe"
         - name: twitter
           in: query
           required: false
-          description: Twitter/X URL
+          description: Twitter/X handle or URL. Mostly finds investors.
           schema:
             type: string
           example: "https://x.com/janedoe"
@@ -1402,12 +1513,14 @@ paths:
                             id:
                               type: string
                               format: uuid
+                              description: Person ID. Use it with `GET /person/deals` or the investor filters (`investors.people_ids` on `POST /deals` and `POST /companies`, `company.investor_people_ids` on `POST /people`).
                             name:
                               type: string
                             linkedin_url:
                               type: string
                               nullable: true
                               format: uri
+                              description: LinkedIn person URL, when we have one. Use it with every people endpoint.
                             crunchbase_url:
                               type: string
                               nullable: true
@@ -1509,6 +1622,7 @@ components:
         id:
           type: string
           format: uuid
+          description: Person ID. Use it with `GET /person/deals` or the investor filters (`investors.people_ids` on `POST /deals` and `POST /companies`, `company.investor_people_ids` on `POST /people`). To look the person up again, use `linkedin_url`.
           example: "550e8400-e29b-41d4-a716-446655440000"
         name:
           type: string
@@ -1680,6 +1794,7 @@ components:
               type: string
               enum:
                 - MISSING_IDENTIFIER
+                - IDENTIFIER_NOT_SUPPORTED
                 - INVALID_ID
                 - INVALID_IDENTIFIER
                 - INSUFFICIENT_CREDITS
@@ -1752,8 +1867,8 @@ components:
               enum: [1]
             credits_used:
               type: integer
-              enum: [0, 5]
-              description: Five for a new unlock; zero when already unlocked.
+              enum: [0, 1]
+              description: One credit for a new unlock; zero when already unlocked.
             monthly_credits_remaining:
               type: integer
               nullable: true
@@ -1778,6 +1893,7 @@ components:
               type: string
               enum:
                 - MISSING_IDENTIFIER
+                - IDENTIFIER_NOT_SUPPORTED
                 - INVALID_ID
                 - INVALID_IDENTIFIER
                 - INSUFFICIENT_CREDITS
@@ -1842,6 +1958,7 @@ components:
         company_id:
           type: string
           nullable: true
+          description: LinkedIn's company number, sent as a string. For a person with no LinkedIn match, this is an old text ID instead.
         company_url:
           type: string
           nullable: true
@@ -1873,6 +1990,7 @@ components:
         school_id:
           type: string
           nullable: true
+          description: LinkedIn's school number, sent as a string. For a person with no LinkedIn match, this is an internal record ID instead.
         school_url:
           type: string
           nullable: true
@@ -2031,7 +2149,7 @@ components:
             format: uuid
         angel_investor_ids:
           type: array
-          description: UUIDs of angel investors (people) on this deal. Resolve via `/people/{id}`. Empty array when no angels.
+          description: "Person IDs of the angel investors on this deal. Use one with `GET /person/deals` or the investor filters (`investors.people_ids` on `POST /deals` and `POST /companies`, `company.investor_people_ids` on `POST /people`). For the person's profile or contact details you need their LinkedIn link: `GET /deals/{id}/investors` returns it when we have one. Empty array when no angels."
           items:
             type: string
             format: uuid
