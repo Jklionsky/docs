@@ -12,7 +12,7 @@ info:
 
     ## Investor Identifiers
     Investors can be identified using query parameters with any of the following formats:
-    - `id` - UUID format (e.g., "?id=550e8400-e29b-41d4-a716-446655440000")
+    - `id` - UUID format (e.g., "?id=2d00393c-f02a-4bca-98da-ba803428272e")
     - `domain` - Domain or full URL (e.g., "?domain=sequoiacap.com" or "?domain=https://sequoiacap.com")
     - `linkedin` - LinkedIn company URL (e.g., "?linkedin=https://linkedin.com/company/sequoia-capital")
     - `crunchbase` - Crunchbase organization URL (e.g., "?crunchbase=https://crunchbase.com/organization/sequoia-capital")
@@ -471,7 +471,7 @@ paths:
           schema:
             type: string
             format: uuid
-          example: "550e8400-e29b-41d4-a716-446655440000"
+          example: "2d00393c-f02a-4bca-98da-ba803428272e"
         - name: domain
           in: query
           description: Investor domain or full URL (e.g., "sequoiacap.com" or "https://sequoiacap.com") — URLs are automatically parsed to extract the domain
@@ -612,7 +612,7 @@ paths:
           schema:
             type: string
             format: uuid
-          example: "550e8400-e29b-41d4-a716-446655440000"
+          example: "2d00393c-f02a-4bca-98da-ba803428272e"
         - name: domain
           in: query
           description: Investor domain or full URL (e.g., "sequoiacap.com" or "https://sequoiacap.com") — URLs are automatically parsed to extract the domain

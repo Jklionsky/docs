@@ -52,7 +52,7 @@
                           "format": "uuid"
                         },
                         "example": [
-                          "550e8400-e29b-41d4-a716-446655440000"
+                          "3b5c94b0-2f61-42d3-8dcd-19e197414178"
                         ]
                       }
                     }
@@ -372,7 +372,7 @@
                   "value": {
                     "identifiers": {
                       "deal_ids": [
-                        "550e8400-e29b-41d4-a716-446655440000"
+                        "3b5c94b0-2f61-42d3-8dcd-19e197414178"
                       ]
                     }
                   }
@@ -589,7 +589,7 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "example": "4b20cafe-c22b-441a-8378-53436e1d9edf"
+              "example": "3b5c94b0-2f61-42d3-8dcd-19e197414178"
             }
           }
         ],
@@ -862,7 +862,7 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "example": "4b20cafe-c22b-441a-8378-53436e1d9edf"
+              "example": "3b5c94b0-2f61-42d3-8dcd-19e197414178"
             }
           }
         ],
@@ -1057,7 +1057,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "example": "550e8400-e29b-41d4-a716-446655440000"
+            "example": "84beab02-fbb1-4615-a50a-ab40130d6527"
           },
           {
             "name": "domain",
@@ -1297,7 +1297,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "example": "550e8400-e29b-41d4-a716-446655440000"
+            "example": "84beab02-fbb1-4615-a50a-ab40130d6527"
           },
           {
             "name": "domain",
@@ -2962,7 +2962,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "example": "550e8400-e29b-41d4-a716-446655440000"
+            "example": "2d00393c-f02a-4bca-98da-ba803428272e"
           },
           {
             "name": "domain",
@@ -3152,7 +3152,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "example": "550e8400-e29b-41d4-a716-446655440000"
+            "example": "2d00393c-f02a-4bca-98da-ba803428272e"
           },
           {
             "name": "domain",
@@ -5602,7 +5602,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "jane doe"
+            "example": "elad gil"
           },
           {
             "name": "id",
@@ -5613,7 +5613,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "example": "550e8400-e29b-41d4-a716-446655440000"
+            "example": "92acc410-1a59-4b23-b7a2-0c9effbd3034"
           },
           {
             "name": "linkedin",
@@ -5633,7 +5633,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "https://crunchbase.com/person/jane-doe"
+            "example": "https://crunchbase.com/person/elad-gil"
           },
           {
             "name": "twitter",
@@ -5643,7 +5643,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "https://x.com/janedoe"
+            "example": "https://x.com/eladgil"
           },
           {
             "name": "person_type",

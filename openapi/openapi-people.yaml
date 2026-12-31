@@ -1448,7 +1448,7 @@ paths:
           description: Fuzzy search by person name
           schema:
             type: string
-          example: "jane doe"
+          example: "elad gil"
         - name: id
           in: query
           required: false
@@ -1456,7 +1456,7 @@ paths:
           schema:
             type: string
             format: uuid
-          example: "550e8400-e29b-41d4-a716-446655440000"
+          example: "92acc410-1a59-4b23-b7a2-0c9effbd3034"
         - name: linkedin
           in: query
           required: false
@@ -1470,14 +1470,14 @@ paths:
           description: Crunchbase person slug or URL. Mostly finds investors.
           schema:
             type: string
-          example: "https://crunchbase.com/person/jane-doe"
+          example: "https://crunchbase.com/person/elad-gil"
         - name: twitter
           in: query
           required: false
           description: Twitter/X handle or URL. Mostly finds investors.
           schema:
             type: string
-          example: "https://x.com/janedoe"
+          example: "https://x.com/eladgil"
         - name: person_type
           in: query
           required: false
