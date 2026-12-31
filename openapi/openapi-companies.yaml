@@ -12,7 +12,7 @@ info:
 
     ## Company Identifiers
     Companies can be identified using query parameters with any of the following formats:
-    - `id` - UUID format (e.g., "?id=550e8400-e29b-41d4-a716-446655440000")
+    - `id` - UUID format (e.g., "?id=84beab02-fbb1-4615-a50a-ab40130d6527")
     - `domain` - Domain or full URL (e.g., "?domain=stripe.com" or "?domain=https://stripe.com")
     - `linkedin` - LinkedIn company URL (e.g., "?linkedin=https://linkedin.com/company/stripe")
     - `crunchbase` - Crunchbase organization URL (e.g., "?crunchbase=https://crunchbase.com/organization/stripe")
@@ -78,7 +78,7 @@ paths:
           schema:
             type: string
             format: uuid
-          example: "550e8400-e29b-41d4-a716-446655440000"
+          example: "84beab02-fbb1-4615-a50a-ab40130d6527"
         - name: domain
           in: query
           description: Company domain or full URL (e.g., "stripe.com" or "https://stripe.com") — URLs are automatically parsed to extract the domain
@@ -254,7 +254,7 @@ paths:
           schema:
             type: string
             format: uuid
-          example: "550e8400-e29b-41d4-a716-446655440000"
+          example: "84beab02-fbb1-4615-a50a-ab40130d6527"
         - name: domain
           in: query
           description: Company domain or full URL (e.g., "stripe.com" or "https://stripe.com") — URLs are automatically parsed to extract the domain

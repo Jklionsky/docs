@@ -92,7 +92,7 @@ paths:
                       items:
                         type: string
                         format: uuid
-                      example: ["550e8400-e29b-41d4-a716-446655440000"]
+                      example: ["3b5c94b0-2f61-42d3-8dcd-19e197414178"]
                 deal:
                   type: object
                   description: Deal attribute filters
@@ -286,7 +286,7 @@ paths:
                 summary: Look up specific deals
                 value:
                   identifiers:
-                    deal_ids: ["550e8400-e29b-41d4-a716-446655440000"]
+                    deal_ids: ["3b5c94b0-2f61-42d3-8dcd-19e197414178"]
 
       responses:
         '200':
@@ -432,7 +432,7 @@ paths:
           schema:
             type: string
             format: uuid
-            example: "4b20cafe-c22b-441a-8378-53436e1d9edf"
+            example: "3b5c94b0-2f61-42d3-8dcd-19e197414178"
       responses:
         '200':
           description: Successful response with deal data
@@ -620,7 +620,7 @@ paths:
           schema:
             type: string
             format: uuid
-            example: "4b20cafe-c22b-441a-8378-53436e1d9edf"
+            example: "3b5c94b0-2f61-42d3-8dcd-19e197414178"
       responses:
         '200':
           description: Successful response with deal investors
